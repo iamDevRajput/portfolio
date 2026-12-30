@@ -868,6 +868,155 @@ function setupInteractiveHover() {
   });
 }
 
+function setupCommandPalette(data) {
+  const overlay = document.getElementById("cmd-overlay");
+  const input = document.getElementById("cmd-input");
+  const list = document.getElementById("cmd-list");
+  const trigger = document.getElementById("cmd-trigger");
+  if (!overlay || !input || !list) return;
+
+  const endpoint = `${window.location.origin}/mcp`;
+  const commands = [
+    { label: "Go to About", tag: "Section", run: () => { window.location.hash = "#about"; } },
+    { label: "Go to Career / Experience", tag: "Section", run: () => { window.location.hash = "#experience"; } },
+    { label: "Go to Featured Projects", tag: "Section", run: () => { window.location.hash = "#projects"; } },
+    { label: "Go to Technical Skills", tag: "Section", run: () => { window.location.hash = "#skills"; } },
+    { label: "Go to Connect", tag: "Section", run: () => { window.location.hash = "#contact"; } },
+    { label: "Open MCP Server Console", tag: "Page", run: () => { window.location.href = "/mcp.html"; } },
+    {
+      label: "Copy MCP Endpoint URL",
+      tag: "Copy",
+      run: () => navigator.clipboard?.writeText(endpoint),
+    },
+    ...(data?.contact?.email
+      ? [
+          {
+            label: `Copy Email (${data.contact.email})`,
+            tag: "Copy",
+            run: () => navigator.clipboard?.writeText(data.contact.email),
+          },
+        ]
+      : []),
+    ...(data?.contact?.github
+      ? [{ label: "Open GitHub Profile", tag: "Link", run: () => window.open(data.contact.github, "_blank", "noopener") }]
+      : []),
+    ...(data?.contact?.linkedin
+      ? [{ label: "Open LinkedIn Profile", tag: "Link", run: () => window.open(data.contact.linkedin, "_blank", "noopener") }]
+      : []),
+    ...(data?.contact?.resumeUrl
+      ? [{ label: "View Full Résumé", tag: "Link", run: () => window.open(data.contact.resumeUrl, "_blank", "noopener") }]
+      : []),
+    ...(data?.projects || [])
+      .filter((p) => p.links?.live)
+      .map((p) => ({
+        label: `Launch ${p.name} Live`,
+        tag: "Live",
+        run: () => window.open(p.links.live, "_blank", "noopener"),
+      })),
+  ];
+
+  let filtered = commands;
+  let selectedIdx = 0;
+
+  function renderList() {
+    list.replaceChildren();
+    if (filtered.length === 0) {
+      list.append(el("div", "cmd-empty", "No matching commands."));
+      return;
+    }
+    filtered.forEach((cmd, idx) => {
+      const btn = el("button", `cmd-item${idx === selectedIdx ? " selected" : ""}`);
+      btn.type = "button";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(idx === selectedIdx));
+      btn.append(el("span", "", cmd.label), el("span", "cmd-item-tag", cmd.tag));
+      btn.addEventListener("mouseenter", () => {
+        selectedIdx = idx;
+        renderList();
+      });
+      btn.addEventListener("click", () => {
+        execute(idx);
+      });
+      list.append(btn);
+    });
+  }
+
+  function openPalette() {
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    input.value = "";
+    filtered = commands;
+    selectedIdx = 0;
+    renderList();
+    setTimeout(() => input.focus(), 10);
+  }
+
+  function closePalette() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+  }
+
+  function execute(idx) {
+    const cmd = filtered[idx];
+    if (!cmd) return;
+    closePalette();
+    cmd.run();
+  }
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    filtered = q
+      ? commands.filter(
+          (c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)
+        )
+      : commands;
+    selectedIdx = 0;
+    renderList();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filtered.length > 0) {
+        selectedIdx = (selectedIdx + 1) % filtered.length;
+        renderList();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length > 0) {
+        selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+        renderList();
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      execute(selectedIdx);
+    } else if (e.key === "Escape") {
+      closePalette();
+    }
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closePalette();
+  });
+
+  if (trigger) {
+    trigger.addEventListener("click", openPalette);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (overlay.classList.contains("open")) {
+        closePalette();
+      } else {
+        openPalette();
+      }
+    } else if (e.key === "Escape" && overlay.classList.contains("open")) {
+      closePalette();
+    }
+  });
+}
+
 async function initPortfolio() {
   setupNavbarAndScrollspy();
   setupMcpCopy();
@@ -915,10 +1064,12 @@ async function initPortfolio() {
     renderProjects(data.projects);
     renderSkillsMarquee(data.skills);
     renderContact(data.contact);
+    setupCommandPalette(data);
     observeReveals();
   } catch (err) {
     console.error("Failed to load portfolio data:", err);
     startTyping("DEV RAJPUT");
+    setupCommandPalette(null);
     observeReveals();
   }
 }
