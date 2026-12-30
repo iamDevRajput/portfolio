@@ -57,6 +57,17 @@ body {
   transition: width 0.08s linear;
 }
 
+.fluid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+}
+
 ::selection {
   background: var(--accent);
   color: var(--black);
@@ -642,6 +653,45 @@ a {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+.bento-card,
+.bento-wide,
+.tl-card {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.bento-card::before,
+.bento-wide::before,
+.tl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(var(--accent-rgb), 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bento-card:hover::before,
+.bento-wide:hover::before,
+.tl-card:hover::before {
+  opacity: 1;
+}
+
+.bento-card > *,
+.bento-wide > *,
+.tl-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .bento-card {

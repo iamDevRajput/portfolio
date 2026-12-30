@@ -389,9 +389,168 @@ function setupMcpCopy() {
   });
 }
 
+function setupFluidCursor() {
+  const canvas = document.getElementById("fluid-canvas");
+  if (!canvas) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+
+  const wisps = [];
+  let lastX = width * 0.5;
+  let lastY = height * 0.45;
+  let hasMoved = false;
+
+  function spawnWisp(x, y, vx, vy, size, alpha) {
+    if (wisps.length > 140) wisps.shift();
+    wisps.push({
+      x,
+      y,
+      vx: vx + (Math.random() - 0.5) * 0.6,
+      vy: vy + (Math.random() - 0.5) * 0.6,
+      size,
+      alpha,
+      life: 0,
+      maxLife: 46 + Math.random() * 28,
+      hueShift: Math.random(),
+    });
+  }
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      const dx = hasMoved ? x - lastX : 0;
+      const dy = hasMoved ? y - lastY : 0;
+      hasMoved = true;
+      lastX = x;
+      lastY = y;
+
+      const speed = Math.min(Math.hypot(dx, dy), 48);
+      const count = speed > 6 ? 3 : 1;
+      for (let i = 0; i < count; i += 1) {
+        const t = i / count;
+        spawnWisp(
+          x - dx * t,
+          y - dy * t,
+          dx * 0.12,
+          dy * 0.12,
+          28 + speed * 1.1 + Math.random() * 22,
+          0.09 + Math.min(speed / 180, 0.1)
+        );
+      }
+    },
+    { passive: true }
+  );
+
+  // Subtle ambient swirl at startup so it feels alive immediately
+  let tick = 0;
+  function frame() {
+    tick += 0.018;
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter";
+
+    if (!hasMoved && tick < 4.5 && Math.random() < 0.35) {
+      const ax = width * 0.5 + Math.cos(tick * 1.3) * 140;
+      const ay = height * 0.45 + Math.sin(tick * 1.7) * 70;
+      spawnWisp(ax, ay, Math.cos(tick) * 0.5, Math.sin(tick) * 0.4, 48, 0.05);
+    }
+
+    for (let i = wisps.length - 1; i >= 0; i -= 1) {
+      const p = wisps[i];
+      p.life += 1;
+      if (p.life >= p.maxLife) {
+        wisps.splice(i, 1);
+        continue;
+      }
+
+      // Curl-like swirl advection
+      const angle =
+        Math.sin(p.x * 0.004 + tick) * 1.4 +
+        Math.cos(p.y * 0.004 - tick * 0.8) * 1.4;
+      p.vx = p.vx * 0.96 + Math.cos(angle) * 0.08;
+      p.vy = p.vy * 0.96 + Math.sin(angle) * 0.08 - 0.03;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.size += 0.85;
+
+      const progress = p.life / p.maxLife;
+      const fade = Math.sin(progress * Math.PI) * p.alpha;
+
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+      if (p.hueShift > 0.28) {
+        grad.addColorStop(0, `rgba(170, 255, 0, ${fade})`);
+        grad.addColorStop(0.45, `rgba(120, 210, 30, ${fade * 0.45})`);
+      } else {
+        grad.addColorStop(0, `rgba(210, 255, 130, ${fade * 0.85})`);
+        grad.addColorStop(0.45, `rgba(130, 220, 90, ${fade * 0.35})`);
+      }
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function setupInteractiveHover() {
+  if (window.matchMedia("(pointer: coarse)").matches) return;
+
+  // Card spotlight tracking
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      const card = e.target.closest(".bento-card, .bento-wide, .tl-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    },
+    { passive: true }
+  );
+
+  // Magnetic pull on primary pill CTAs
+  const magnets = document.querySelectorAll(".btn-lime, .hero-mcp, .nav-pill");
+  magnets.forEach((btn) => {
+    btn.addEventListener("pointermove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+      btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    btn.addEventListener("pointerleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
+
 async function initPortfolio() {
   setupNavbarAndScrollspy();
   setupMcpCopy();
+  setupFluidCursor();
+  setupInteractiveHover();
 
   try {
     const res = await fetch("/api/portfolio");
