@@ -183,29 +183,85 @@ function renderProjects(projects = []) {
     const num = String(idx + 1).padStart(2, "0");
     const row = el("article", `proj reveal${idx % 2 === 1 ? " flip" : ""}`);
 
-    // Architectural preview card
     const media = el("div", "proj-media");
-    const bar = el("div", "proj-mock-bar");
-    const dots = el("div", "proj-mock-dots");
-    dots.append(el("span"), el("span"), el("span"));
-    const route = el("span", "proj-mock-route", `/${project.id}`);
-    bar.append(dots, route);
+    const images = Array.isArray(project.images) ? project.images : [];
 
-    const body = el("div", "proj-mock-body");
-    const line1 = el("div", "");
-    line1.append(el("span", "hl", "$ "), el("span", "", `inspect ${project.id} --architecture`));
-    const line2 = el("div", "", `> ${project.impact}`);
-    const line3 = el("div", "");
-    line3.append(el("span", "hl", "stack: "), el("span", "", project.stack.join(" · ")));
-    body.append(line1, line2, line3);
+    if (images.length > 0) {
+      media.classList.add("has-slides");
+      const slidesWrap = el("div", "proj-slides");
+      const slideEls = images.map((src, sIdx) => {
+        const img = document.createElement("img");
+        img.className = `proj-slide${sIdx === 0 ? " active" : ""}`;
+        img.src = src;
+        img.alt = `${project.name} screenshot ${sIdx + 1}`;
+        img.loading = "lazy";
+        slidesWrap.append(img);
+        return img;
+      });
+      media.append(slidesWrap);
 
-    const foot = el("div", "proj-mock-foot");
-    foot.append(
-      el("span", "", `${num} / PRODUCTION`),
-      el("span", "", `${project.stack.length} MODULES`)
-    );
+      if (images.length > 1) {
+        let activeIdx = 0;
+        let paused = false;
+        const dotsWrap = el("div", "proj-dots");
+        const dotEls = images.map((_, dIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `proj-dot${dIdx === 0 ? " active" : ""}`;
+          btn.setAttribute("aria-label", `View ${project.name} slide ${dIdx + 1}`);
+          btn.addEventListener("click", () => {
+            goTo(dIdx);
+          });
+          dotsWrap.append(btn);
+          return btn;
+        });
 
-    media.append(bar, body, foot);
+        function goTo(nextIdx) {
+          slideEls[activeIdx].classList.remove("active");
+          dotEls[activeIdx].classList.remove("active");
+          activeIdx = nextIdx;
+          slideEls[activeIdx].classList.add("active");
+          dotEls[activeIdx].classList.add("active");
+        }
+
+        media.addEventListener("mouseenter", () => {
+          paused = true;
+        });
+        media.addEventListener("mouseleave", () => {
+          paused = false;
+        });
+
+        setInterval(() => {
+          if (!paused) {
+            goTo((activeIdx + 1) % images.length);
+          }
+        }, 4000);
+
+        media.append(dotsWrap);
+      }
+    } else {
+      const bar = el("div", "proj-mock-bar");
+      const dots = el("div", "proj-mock-dots");
+      dots.append(el("span"), el("span"), el("span"));
+      const route = el("span", "proj-mock-route", `/${project.id}`);
+      bar.append(dots, route);
+
+      const body = el("div", "proj-mock-body");
+      const line1 = el("div", "");
+      line1.append(el("span", "hl", "$ "), el("span", "", `inspect ${project.id} --architecture`));
+      const line2 = el("div", "", `> ${project.impact}`);
+      const line3 = el("div", "");
+      line3.append(el("span", "hl", "stack: "), el("span", "", project.stack.join(" · ")));
+      body.append(line1, line2, line3);
+
+      const foot = el("div", "proj-mock-foot");
+      foot.append(
+        el("span", "", `${num} / PRODUCTION`),
+        el("span", "", `${project.stack.length} MODULES`)
+      );
+
+      media.append(bar, body, foot);
+    }
 
     // Info column
     const info = el("div", "proj-info");
