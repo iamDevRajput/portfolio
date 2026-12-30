@@ -201,8 +201,7 @@ export const portfolioData: PortfolioData = {
     },
   ],
   contact: {
-    // Paste your email here when ready (e.g. "you@example.com")
-    email: "",
+    email: "devrajput.tech@gmail.com",
     github: "https://github.com/iamDevRajput",
     linkedin: "https://www.linkedin.com/in/iamdevrajput/",
     // Paste your Google Drive / PDF resume link here anytime, OR drop a file at public/resume.pdf and set "/resume.pdf"
