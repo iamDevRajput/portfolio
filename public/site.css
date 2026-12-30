@@ -63,9 +63,16 @@ body {
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 3;
-  opacity: 0.75;
+  z-index: 1;
+  opacity: 0.6;
   mix-blend-mode: screen;
+}
+
+.nav,
+.ft,
+.band {
+  position: relative;
+  z-index: 3;
 }
 
 ::selection {
@@ -360,7 +367,7 @@ a {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--black);
+  background: transparent;
   padding: 80px 32px;
 }
 
@@ -586,11 +593,11 @@ a {
   position: relative;
   padding: 120px 0;
   overflow: hidden;
-  background: var(--black);
+  background: transparent;
 }
 
 .sec.darker {
-  background: var(--darker);
+  background: rgba(5, 5, 5, 0.45);
 }
 
 .eyebrow {
@@ -1290,7 +1297,7 @@ a {
 .skills-sec {
   position: relative;
   padding: 120px 0;
-  background: var(--darker);
+  background: rgba(5, 5, 5, 0.45);
   overflow: hidden;
 }
 
@@ -1388,7 +1395,7 @@ a {
 /* 05. For Agents / MCP CTA */
 .mcp-cta {
   padding: 96px 0;
-  background: var(--darker);
+  background: rgba(5, 5, 5, 0.45);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -1477,7 +1484,7 @@ a {
 /* 06. Contact */
 .contact {
   padding: 128px 0;
-  background: var(--black);
+  background: transparent;
   text-align: center;
 }
 
