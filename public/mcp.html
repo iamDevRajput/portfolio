@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Server | Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="nav-inner">
+        <a href="/" class="brand" aria-label="Portfolio Home">
+          <span class="brand-badge" id="nav-initials">DR</span>
+          <span class="brand-name" id="nav-brand">DEVRAJPUT</span>
+          <span class="brand-route">/mcp</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-link">PORTFOLIO</a>
+          <a href="#console" class="nav-link">LIVE CONSOLE</a>
+          <a href="#connect" class="nav-link">CONNECT</a>
+        </nav>
+
+        <div class="status-pill" id="nav-status" title="Live server health">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label">ONLINE</span>
+          <span class="status-latency" id="nav-latency">--MS</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="watermark" id="hero-watermark" aria-hidden="true">PORTFOLIO</div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title">
+              Don't read<br />
+              my portfolio.<br />
+              <span class="hero-accent">Query it.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+              My portfolio is a live MCP server. Plug in your agent and ask it about my work.
+            </p>
+
+            <div class="identity-meta" id="identity-meta">
+              <span id="meta-name">Your Name</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="meta-role">Software Engineer</span>
+            </div>
+
+            <div class="endpoint-bar">
+              <div class="endpoint-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-label">ONLINE</span>
+                <span class="status-latency" id="hero-latency">--MS</span>
+              </div>
+              <code class="endpoint-url" id="mcp-url">http://localhost:3000/mcp</code>
+              <button type="button" class="copy-btn" id="copy-url-btn">COPY URL</button>
+            </div>
+
+            <div class="hero-actions">
+              <a href="#connect" class="action-primary">
+                <span>CONNECT YOUR AGENT</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a href="#console" class="action-secondary">
+                <span>SEE IT LIVE</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 5v14M5 13l7 7 7-7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-portrait-wrap">
+            <div class="portrait-frame" id="portrait-frame">
+              <div class="portrait-placeholder" id="portrait-placeholder">
+                <svg class="portrait-silhouette" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                  <circle cx="60" cy="42" r="20" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M24 106c0-19.882 16.118-36 36-36s36 16.118 36 36"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                </svg>
+                <span class="portrait-hint">Photo slot ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="console">
+        <div class="section-header">
+          <h2 class="section-title">Live Console</h2>
+          <p class="section-desc">
+            Send real JSON-RPC 2.0 <code>tools/call</code> requests to the <code>/mcp</code> endpoint right from your browser.
+          </p>
+        </div>
+
+        <div class="console-shell">
+          <aside class="console-sidebar" aria-label="Available MCP tools">
+            <div class="sidebar-heading">MCP TOOLS</div>
+            <div class="tool-list" id="tool-list">
+              <button type="button" class="tool-btn is-active" data-tool="get_profile">
+                <span class="tool-name">get_profile</span>
+                <span class="tool-hint">Bio, role &amp; contact</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="list_projects">
+                <span class="tool-name">list_projects</span>
+                <span class="tool-hint">Projects &amp; stack</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="get_experience">
+                <span class="tool-name">get_experience</span>
+                <span class="tool-hint">Work timeline</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="get_skills">
+                <span class="tool-name">get_skills</span>
+                <span class="tool-hint">Technical stack</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="get_education">
+                <span class="tool-name">get_education</span>
+                <span class="tool-hint">Academic background</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="search_portfolio">
+                <span class="tool-name">search_portfolio</span>
+                <span class="tool-hint">Keyword search</span>
+              </button>
+            </div>
+
+            <form class="search-form" id="search-form">
+              <label for="search-input" class="search-label">SEARCH ARGUMENT</label>
+              <div class="search-row">
+                <input
+                  id="search-input"
+                  type="text"
+                  class="search-input"
+                  placeholder="e.g. Claude API"
+                  value="Claude API"
+                />
+                <button type="submit" class="run-btn">RUN</button>
+              </div>
+            </form>
+          </aside>
+
+          <div class="console-output">
+            <div class="output-bar">
+              <div class="output-meta">
+                <span class="method-badge">POST /mcp</span>
+                <span class="active-tool-label" id="active-tool-label">tools/call → get_profile</span>
+              </div>
+              <div class="output-stats">
+                <span class="roundtrip" id="console-latency">-- ms</span>
+                <button type="button" class="view-toggle" id="toggle-raw-btn">RAW RPC</button>
+              </div>
+            </div>
+            <pre class="output-pre" id="console-output"><code>Initializing MCP console...</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="connect">
+        <div class="section-header">
+          <h2 class="section-title">Connect Your Agent</h2>
+          <p class="section-desc">
+            Add this Streamable HTTP MCP server to your CLI or editor in one command.
+          </p>
+        </div>
+
+        <div class="connect-panel">
+          <div class="connect-tabs" role="tablist" aria-label="Agent clients">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-client="gemini">
+              Gemini CLI
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-client="claude">
+              Claude Code
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-client="cursor">
+              Cursor
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-client="json">
+              MCP JSON
+            </button>
+          </div>
+
+          <div class="connect-code-wrap">
+            <pre class="connect-pre"><code id="connect-snippet"></code></pre>
+            <button type="button" class="copy-btn copy-snippet-btn" id="copy-snippet-btn">COPY</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span id="footer-identity">Dev Rajput · Noida, India</span>
+        <span class="footer-proto">MCP Streamable HTTP · JSON-RPC 2.0</span>
+      </div>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
