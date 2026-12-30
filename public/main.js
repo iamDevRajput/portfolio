@@ -297,6 +297,7 @@ function renderContact(contact = {}) {
   const links = [
     contact.github ? { label: "GITHUB", href: contact.github } : null,
     contact.linkedin ? { label: "LINKEDIN", href: contact.linkedin } : null,
+    contact.resumeUrl ? { label: "RÉSUMÉ", href: contact.resumeUrl } : null,
     contact.x ? { label: "X", href: contact.x } : null,
     { label: "MCP SERVER", href: "/mcp.html", internal: true },
   ].filter(Boolean);
@@ -363,8 +364,13 @@ async function initPortfolio() {
     if (data.contact?.github) {
       document.getElementById("github-all-cta").href = data.contact.github;
     }
-    if (data.contact?.linkedin) {
-      document.getElementById("resume-cta").href = data.contact.linkedin;
+    const resumeCta = document.getElementById("resume-cta");
+    if (data.contact?.resumeUrl) {
+      resumeCta.href = data.contact.resumeUrl;
+      resumeCta.textContent = "VIEW FULL RÉSUMÉ ↗";
+    } else if (data.contact?.linkedin) {
+      resumeCta.href = data.contact.linkedin;
+      resumeCta.textContent = "VIEW LINKEDIN PROFILE ↗";
     }
 
     startTyping(data.identity.fullName.toUpperCase());

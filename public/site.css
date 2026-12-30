@@ -1503,6 +1503,17 @@ a {
     font-size: 0.68rem;
   }
 
+  .portrait-img {
+    width: 96vw;
+    max-height: 72vh;
+    transform: translateY(-10%);
+  }
+
+  .hero-center {
+    margin-top: 18vh;
+    padding: 16px;
+  }
+
   .about-cards,
   .band-grid {
     grid-template-columns: 1fr;

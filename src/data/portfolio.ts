@@ -65,6 +65,7 @@ export interface PortfolioData {
     email?: string;
     github: string;
     linkedin: string;
+    resumeUrl?: string;
     x?: string;
     website?: string;
   };
@@ -121,7 +122,8 @@ export const portfolioData: PortfolioData = {
       impact: "25+ REST API endpoints with Claude API crop intelligence and live Open-Meteo weather data.",
       stack: ["Next.js", "React.js", "Node.js", "PostgreSQL", "Prisma", "Tailwind CSS", "Claude API"],
       links: {
-        github: "https://github.com/iamDevRajput",
+        github: "https://github.com/iamDevRajput/KisaanSaathi",
+        live: "https://kisaan-saathi-one.vercel.app/",
       },
     },
     {
@@ -133,7 +135,8 @@ export const portfolioData: PortfolioData = {
       impact: "Low-latency real-time messaging and state synchronization over WebSockets.",
       stack: ["React.js", "Tailwind CSS", "Node.js", "Express.js", "Socket.io", "MongoDB"],
       links: {
-        github: "https://github.com/iamDevRajput",
+        github: "https://github.com/iamDevRajput/SyncSpace-App",
+        live: "https://syncspace-app-three.vercel.app",
       },
     },
     {
@@ -141,11 +144,25 @@ export const portfolioData: PortfolioData = {
       name: "Voice-Enabled Virtual Assistant",
       tagline: "AI virtual assistant for voice-based commands and spoken responses.",
       description:
-        "A voice-enabled assistant built in Python to interact with users naturally through voice-based commands and intelligent responses.",
+        "A voice-enabled assistant built with the MERN stack, Google Gemini AI, Speech Recognition, JWT authentication, and customizable assistant personas.",
       impact: "Hands-free voice command processing and conversational interaction.",
-      stack: ["Python", "AI", "Voice Processing"],
+      stack: ["React.js", "Node.js", "MongoDB", "Gemini AI", "Speech Recognition"],
       links: {
-        github: "https://github.com/iamDevRajput",
+        github: "https://github.com/iamDevRajput/Voice-Enabled-Virtual-Assistant",
+        live: "https://voice-enabled-virtual-assistant.vercel.app",
+      },
+    },
+    {
+      id: "it-support-rag",
+      name: "Enterprise IT Support Agentic RAG Copilot",
+      tagline: "Agentic RAG copilot with LangGraph, Pinecone, Tavily, SSE streaming, and 90+ Pytest tests.",
+      description:
+        "An enterprise IT support copilot combining FastAPI, LangGraph agent orchestration, OpenAI, Pinecone vector search, Tavily web fallback, SQLite memory, and real-time SSE streaming.",
+      impact: "90+ automated Pytest tests with multi-step agentic retrieval and streaming responses.",
+      stack: ["Python", "FastAPI", "LangGraph", "Pinecone", "OpenAI", "SSE"],
+      links: {
+        github: "https://github.com/iamDevRajput/it-support-agentic-rag-copilot",
+        live: "https://enterprise-it-support-agentic-rag-c-rust.vercel.app/",
       },
     },
   ],
@@ -184,7 +201,11 @@ export const portfolioData: PortfolioData = {
     },
   ],
   contact: {
+    // Paste your email here when ready (e.g. "you@example.com")
+    email: "",
     github: "https://github.com/iamDevRajput",
     linkedin: "https://www.linkedin.com/in/iamdevrajput/",
+    // Paste your Google Drive / PDF resume link here anytime, OR drop a file at public/resume.pdf and set "/resume.pdf"
+    resumeUrl: "",
   },
 };
